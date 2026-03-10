@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinePicker Pro | Neumorphic Tool</title>
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232d8a83' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='4' ry='4' fill='%23e6f1f0'/%3E%3Cpath d='M9 11l3 3L22 4' stroke='%232d8a83'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #e6f1f0;
+            --shadow-light: #ffffff;
+            --shadow-dark: #cadad9;
+            --primary: #2d8a83;
+            --primary-light: #4fb3ab;
+            --text-main: #1a3331;
+            --text-muted: #5a7a78;
+            --glass-bg: rgba(230, 241, 240, 0.85);
+        }
+
+        body.dark {
+            --bg-color: #1a1f1e;
+            --shadow-light: #242b2a;
+            --shadow-dark: #121615;
+            --primary: #4fb3ab;
+            --primary-light: #6ed1c9;
+            --text-main: #e6f1f0;
+            --text-muted: #8ba9a7;
+            --glass-bg: rgba(26, 31, 30, 0.85);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            margin: 0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Mesh Gradient Background */
+        .bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, rgba(45, 138, 131, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 10% 20%, rgba(79, 179, 171, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(45, 138, 131, 0.05) 0%, transparent 40%);
+            animation: pulse-bg 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse-bg {
+            0% {
+                transform: scale(1) translate(0, 0);
+            }
+
+            100% {
+                transform: scale(1.1) translate(2%, 2%);
+            }
+        }
+
+        .neu-flat {
+            background: var(--bg-color);
+            box-shadow: 10px 10px 20px var(--shadow-dark),
+                -10px -10px 20px var(--shadow-light);
+            border-radius: 24px;
+            backdrop-filter: blur(10px);
+            background: var(--glass-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .neu-inset {
+            background: var(--bg-color);
+            box-shadow: inset 6px 6px 12px var(--shadow-dark),
+                inset -6px -6px 12px var(--shadow-light);
+            border-radius: 16px;
+        }
+
+        .neu-button {
+            background: var(--bg-color);
+            box-shadow: 6px 6px 12px var(--shadow-dark),
+                -6px -6px 12px var(--shadow-light);
+            transition: all 0.2s ease;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .neu-button:hover {
+            color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .neu-button:active {
+            box-shadow: inset 4px 4px 8px var(--shadow-dark),
+                inset -4px -4px 8px var(--shadow-light);
+            transform: scale(0.98);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--shadow-dark);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-light);
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            padding: 10px 14px;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-container:hover {
+            background: rgba(45, 138, 131, 0.05);
+        }
+
+        .checkbox-container input {
+            display: none;
+        }
+
+        .checkmark {
+            width: 22px;
+            height: 22px;
+            background: var(--bg-color);
+            box-shadow: 3px 3px 6px var(--shadow-dark),
+                -3px -3px 6px var(--shadow-light);
+            border-radius: 6px;
+            margin-right: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .checkbox-container input:checked+.checkmark {
+            box-shadow: inset 2px 2px 5px var(--shadow-dark),
+                inset -2px -2px 5px var(--shadow-light);
+            color: var(--primary);
+        }
+
+        .checkbox-container input:checked+.checkmark svg {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .checkmark svg {
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: var(--primary);
+        }
+
+        textarea {
+            outline: none;
+            border: none;
+            resize: none;
+            background: transparent;
+            color: var(--text-main);
+            width: 100%;
+            height: 100%;
+        }
+
+        .pulse {
+            animation: pulse-teal 2s infinite;
+        }
+
+        @keyframes pulse-teal {
+            0% {
+                box-shadow: 0 0 0 0 rgba(45, 138, 131, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(45, 138, 131, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(45, 138, 131, 0);
+            }
+        }
+
+        /* Project Sidebar Styles */
+        .project-item {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-bottom: 4px;
+        }
+
+        .project-item.active {
+            background: #d5e8e6;
+            color: var(--primary);
+            box-shadow: inset 3px 3px 6px var(--shadow-dark),
+                inset -3px -3px 6px var(--shadow-light);
+            font-weight: 700;
+        }
+
+        .project-item:hover:not(.active) {
+            background: rgba(45, 138, 131, 0.05);
+        }
+
+        /* Search Capsule Animation */
+        #searchContainer {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 40px;
+        }
+
+        #searchContainer.expanded {
+            width: 200px;
+        }
+
+        #searchInput {
+            width: 0;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        #searchContainer.expanded #searchInput {
+            width: 100%;
+            opacity: 1;
+            margin-left: 8px;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes checkPop {
+            0% {
+                transform: scale(0.8);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .animate-card {
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .line-item-anim {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .checkbox-container input:checked+.checkmark {
+            animation: checkPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: inset 2px 2px 5px var(--shadow-dark),
+                inset -2px -2px 5px var(--shadow-light),
+                0 0 15px rgba(45, 138, 131, 0.2);
+            color: var(--primary);
+        }
+
+        /* Tooltip style */
+        .tooltip {
+            position: relative;
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: 120%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text-main);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            white-space: nowrap;
+            z-index: 50;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-canvas"></div>
+
+    <div class="w-full max-w-5xl neu-flat p-8 overflow-hidden flex flex-col h-[90vh] animate-card">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-8">
+            <div class="flex items-center gap-6">
+                <div>
+                    <h1 class="text-3xl font-bold tracking-tight text-[#2d8a83]">LinePicker <span
+                            class="text-[#5a7a78] font-normal">Pro</span></h1>
+                    <p class="text-sm text-[#5a7a78] mt-1">Select lines to modify and export instantly.</p>
+                </div>
+                <!-- Project Selector -->
+                <div class="h-12 w-[1px] bg-[#cadad9]/50 mx-2 hidden md:block"></div>
+                <div class="flex flex-col gap-1">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-[#5a7a78]">Current Deck</span>
+                    <div class="flex items-center gap-2 relative">
+                        <button onclick="event.stopPropagation(); toggleDeckMenu()"
+                            class="flex items-center gap-1.5 text-sm font-bold text-[#2d8a83] hover:text-[#4fb3ab] transition-colors p-1 rounded-lg">
+                            <span id="currentDeckNameDisplay">Loading...</span>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 mt-0.5"></i>
+                        </button>
+                        <div id="deckMenu"
+                            class="hidden absolute top-full left-0 mt-2 w-56 neu-flat z-50 p-2 transform origin-top transition-all scale-95 opacity-0 overflow-y-auto max-h-64">
+                            <!-- Deck items injected by JS -->
+                        </div>
+                        <button onclick="createNewProject()" class="text-[#2d8a83] hover:text-[#4fb3ab] tooltip"
+                            data-tip="New Deck">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="shareProject()" class="text-[#2d8a83] hover:text-[#4fb3ab] tooltip"
+                            data-tip="Share Deck">
+                            <i data-lucide="share-2" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteCurrentProject()" class="text-red-400 hover:text-red-500 tooltip"
+                            data-tip="Delete Deck">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <button onclick="toggleFileMenu()" class="neu-button px-5 py-2.5 text-sm font-medium relative tooltip"
+                    data-tip="Import/Export Deck">
+                    <i data-lucide="folder-output" class="w-4 h-4 mr-2"></i> File
+                    <div id="fileMenu"
+                        class="hidden absolute top-full right-0 mt-2 w-40 neu-flat z-50 p-2 transform origin-top transition-all scale-95 opacity-0">
+                        <div onclick="importLines()"
+                            class="flex items-center gap-2 p-2 hover:bg-[#d5e8e6] rounded-lg cursor-pointer text-[#2d8a83] font-bold text-xs">
+                            <i data-lucide="upload" class="w-3 h-3"></i> IMPORT
+                        </div>
+                        <div onclick="exportDeck()"
+                            class="flex items-center gap-2 p-2 hover:bg-[#d5e8e6] rounded-lg cursor-pointer text-[#2d8a83] font-bold text-xs">
+                            <i data-lucide="download" class="w-3 h-3"></i> EXPORT
+                        </div>
+                    </div>
+                </button>
+                <div class="h-10 w-[1px] bg-[#cadad9]/50 mx-1"></div>
+                <button onclick="copyToClipboard()"
+                    class="neu-button px-5 py-2.5 text-sm font-medium text-white !bg-[#2d8a83] hover:!bg-[#37a39b] !shadow-none active:scale-95 transition-all">
+                    <i data-lucide="copy" class="w-4 h-4 mr-2"></i> Copy Results
+                </button>
+                <div class="h-10 w-[1px] bg-[#cadad9]/50 mx-1"></div>
+                <button onclick="toggleDarkMode()" class="neu-button w-10 h-10 tooltip" data-tip="Toggle Light/Dark">
+                    <i data-lucide="moon" id="darkToggleIcon" class="w-4 h-4 text-[#2d8a83]"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Layout -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 flex-1 min-h-0">
+            <!-- Left: Source List -->
+            <div class="flex flex-col min-h-0">
+                <div class="flex items-center justify-between h-10 mb-4 px-2">
+                    <div class="flex items-center gap-4">
+                        <span class="text-xs font-semibold uppercase tracking-widest text-[#5a7a78]">Source List</span>
+                        <div class="flex items-center gap-1.5 ml-2">
+                            <button onclick="bulkSelect(true)"
+                                class="w-8 h-8 flex items-center justify-center text-[#5a7a78] hover:text-[#2d8a83] hover:bg-white/40 rounded-lg transition-all tooltip"
+                                data-tip="Select All">
+                                <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="bulkSelect(false)"
+                                class="w-8 h-8 flex items-center justify-center text-[#5a7a78] hover:text-[#2d8a83] hover:bg-white/40 rounded-lg transition-all tooltip"
+                                data-tip="Deselect All">
+                                <i data-lucide="circle-off" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="bulkShuffle()"
+                                class="w-8 h-8 flex items-center justify-center text-[#5a7a78] hover:text-[#2d8a83] hover:bg-white/40 rounded-lg transition-all tooltip"
+                                data-tip="Shuffle List">
+                                <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="bulkReverse()"
+                                class="w-8 h-8 flex items-center justify-center text-[#5a7a78] hover:text-[#2d8a83] hover:bg-white/40 rounded-lg transition-all tooltip"
+                                data-tip="Reverse List">
+                                <i data-lucide="arrow-down-up" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end min-w-[40px]">
+                        <div id="searchContainer" onclick="expandSearch()"
+                            class="neu-button h-8 px-2 flex items-center overflow-hidden cursor-pointer group">
+                            <i data-lucide="search" class="w-4 h-4 text-[#2d8a83] flex-shrink-0"></i>
+                            <input type="text" id="searchInput" placeholder="Search..."
+                                class="bg-transparent border-none outline-none text-xs text-[#1a3331] placeholder:text-[#5a7a78]/50"
+                                oninput="filterLines(this.value)" onclick="event.stopPropagation()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Line Input -->
+                <div class="flex gap-3 mb-4 px-2">
+                    <div class="neu-inset flex-1 px-4 py-2 flex items-center">
+                        <input type="text" id="newLineInput" placeholder="Add a new line..."
+                            class="bg-transparent border-none outline-none text-sm w-full placeholder:text-[#5a7a78]/50">
+                    </div>
+                    <button onclick="addLine()" class="neu-button w-10 h-10 flex-shrink-0">
+                        <i data-lucide="plus" class="w-5 h-5 text-[#2d8a83]"></i>
+                    </button>
+                </div>
+
+                <div class="neu-inset flex-1 overflow-y-auto p-4 content-start relative" id="lineList">
+                    <!-- Lines will be injected here -->
+                </div>
+            </div>
+
+            <!-- Right: Text Output -->
+            <div class="flex flex-col min-h-0">
+                <div class="flex items-center justify-between mb-4 px-2">
+                    <span class="text-xs font-semibold uppercase tracking-widest text-[#5a7a78]">Live Editor</span>
+                    <div class="flex gap-2">
+                        <div class="w-2 h-2 rounded-full bg-[#2d8a83] pulse"></div>
+                        <span class="text-xs text-[#2d8a83]">Syncing</span>
+                    </div>
+                </div>
+                <div class="neu-inset flex-1 p-6 flex flex-col">
+                    <textarea id="outputBox" class="flex-1"
+                        placeholder="Selected lines will appear here for you to modify..."
+                        oninput="updateStats()"></textarea>
+
+                    <!-- Stats Footer -->
+                    <div
+                        class="mt-4 pt-4 border-t border-[#cadad9]/30 flex items-center gap-4 text-[10px] font-bold text-[#5a7a78] uppercase tracking-wider">
+                        <div class="flex items-center gap-1.5"><span id="charCount">0</span> chars</div>
+                        <div class="flex items-center gap-1.5"><span id="wordCount">0</span> words</div>
+                        <div class="flex items-center gap-1.5"><span id="lineCount">0</span> lines</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Info -->
+        <div
+            class="mt-6 flex items-center justify-center gap-6 text-[11px] text-[#5a7a78] font-medium uppercase tracking-tighter">
+            <div class="flex items-center gap-1.5"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Neumorphic UI
+            </div>
+            <div class="flex items-center gap-1.5"><i data-lucide="zap" class="w-3.5 h-3.5"></i> Real-time Sync</div>
+            <div class="flex items-center gap-1.5"><i data-lucide="code" class="w-3.5 h-3.5"></i> Tailwind v4</div>
+        </div>
+    </div>
+
+    <!-- Hidden Input for File Import -->
+    <input type="file" id="fileInput" accept=".txt" class="hidden" onchange="handleFileImport(event)">
+
+    <!-- Notification Toast -->
+    <div id="toast"
+        class="fixed bottom-10 left-1/2 -translate-x-1/2 neu-flat px-6 py-3 text-sm font-medium text-[#2d8a83] translate-y-32 opacity-0 transition-all duration-500 pointer-events-none">
+        Copied to clipboard! 🚀
+    </div>
+
+    <script>
+        // Project Management Logic
+        const DECK_MANIFEST_KEY = 'linepicker_decks_manifest';
+        const DEFAULT_DECK_ID = 'default_deck';
+
+        let deckManifest = JSON.parse(localStorage.getItem(DECK_MANIFEST_KEY)) || {
+            currentDeckId: DEFAULT_DECK_ID,
+            decks: [{ id: DEFAULT_DECK_ID, name: 'Main Deck' }]
+        };
+
+        const currentDeckNameDisplay = document.getElementById('currentDeckNameDisplay');
+        const deckMenu = document.getElementById('deckMenu');
+        let linesData = [];
+        let selectionCounter = 0;
+
+        // UI elements
+        const lineList = document.getElementById('lineList');
+        const outputBox = document.getElementById('outputBox');
+        const counter = document.getElementById('counter');
+        const toast = document.getElementById('toast');
+        const newLineInput = document.getElementById('newLineInput');
+        const searchContainer = document.getElementById('searchContainer');
+        const searchInput = document.getElementById('searchInput');
+        const charCount = document.getElementById('charCount');
+        const wordCount = document.getElementById('wordCount');
+        const lineCount = document.getElementById('lineCount');
+        const fileInput = document.getElementById('fileInput');
+
+        let currentSearchQuery = '';
+
+        function loadCurrentDeck() {
+            // Check for URL share data first
+            const urlParams = new URLSearchParams(window.location.search);
+            const shareData = urlParams.get('share');
+
+            if (shareData) {
+                try {
+                    // Robust decoding for unicode/emojis
+                    const decodedStr = decodeURIComponent(escape(atob(shareData)));
+                    const decoded = JSON.parse(decodedStr);
+
+                    if (confirm(`A deck was shared with you containing ${decoded.length} lines. Would you like to import it?`)) {
+                        const newId = 'shared_' + Date.now();
+                        deckManifest.decks.push({ id: newId, name: 'Shared Deck ' + (deckManifest.decks.length) });
+                        deckManifest.currentDeckId = newId;
+                        linesData = decoded;
+                        localStorage.setItem(`linepicker_data_${newId}`, JSON.stringify(linesData));
+                        localStorage.setItem(DECK_MANIFEST_KEY, JSON.stringify(deckManifest));
+
+                        // Clear URL without refresh
+                        window.history.replaceState({}, document.title, window.location.pathname);
+                        showToast("Shared deck imported! 🚀");
+                    } else {
+                        // User declined, clear URL
+                        window.history.replaceState({}, document.title, window.location.pathname);
+                    }
+                } catch (e) {
+                    console.error("Failed to load shared deck", e);
+                }
+            }
+
+            const data = localStorage.getItem(`linepicker_data_${deckManifest.currentDeckId}`);
+            if (data) {
+                linesData = JSON.parse(data);
+            } else {
+                linesData = [
+                    { text: "🚀 Implement AI Presentation Orchestrator", selected: false, selectedAt: 0 },
+                    { text: "🎨 Finalize Cosmic Pro Design Tokens", selected: false, selectedAt: 0 },
+                    { text: "🛠️ Fix Async Job Queue Race Condition", selected: false, selectedAt: 0 }
+                ];
+            }
+            selectionCounter = Math.max(0, ...linesData.map(i => i.selectedAt || 0));
+        }
+
+        function renderProjectUI() {
+            deckMenu.innerHTML = '';
+            const currentDeck = deckManifest.decks.find(d => d.id === deckManifest.currentDeckId);
+            currentDeckNameDisplay.textContent = currentDeck ? currentDeck.name : 'Select Deck';
+
+            deckManifest.decks.forEach(deck => {
+                const item = document.createElement('div');
+                item.className = `project-item text-xs flex items-center justify-between group/deck ${deck.id === deckManifest.currentDeckId ? 'active' : ''}`;
+                item.innerHTML = `
+                    <span class="flex-1 overflow-hidden text-ellipsis whitespace-nowrap">${deck.name}</span>
+                    <div class="flex items-center gap-1">
+                        <button onclick="event.stopPropagation(); renameDeck('${deck.id}')" class="opacity-0 group-hover/deck:opacity-100 p-1 hover:text-[#2d8a83] transition-all" title="Rename Deck">
+                            <i data-lucide="edit-3" class="w-3 h-3"></i>
+                        </button>
+                        ${deck.id === deckManifest.currentDeckId ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+                    </div>
+                `;
+                item.onclick = () => switchProject(deck.id);
+                deckMenu.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        function renameDeck(deckId) {
+            const deck = deckManifest.decks.find(d => d.id === deckId);
+            if (!deck) return;
+            const newName = prompt("Enter new name for the deck:", deck.name);
+            if (newName && newName.trim()) {
+                deck.name = newName.trim();
+                localStorage.setItem(DECK_MANIFEST_KEY, JSON.stringify(deckManifest));
+                renderProjectUI();
+                showToast("Deck renamed! ✏️");
+            }
+        }
+
+        function toggleDeckMenu() {
+            const isHidden = deckMenu.classList.contains('hidden');
+            if (isHidden) {
+                deckMenu.classList.remove('hidden');
+                setTimeout(() => {
+                    deckMenu.classList.remove('scale-95', 'opacity-0');
+                    deckMenu.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            } else {
+                deckMenu.classList.remove('scale-100', 'opacity-100');
+                deckMenu.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => deckMenu.classList.add('hidden'), 200);
+            }
+        }
+
+        function switchProject(deckId) {
+            saveData();
+            deckManifest.currentDeckId = deckId;
+            localStorage.setItem(DECK_MANIFEST_KEY, JSON.stringify(deckManifest));
+            loadCurrentDeck();
+            renderProjectUI();
+            renderList();
+            if (!deckMenu.classList.contains('hidden')) toggleDeckMenu();
+        }
+
+        function createNewProject() {
+            const name = prompt("Enter Name for new Deck:", `Deck ${deckManifest.decks.length + 1}`);
+            if (name) {
+                const id = 'deck_' + Date.now();
+                deckManifest.decks.push({ id, name });
+                switchProject(id);
+            }
+        }
+
+        function deleteCurrentProject() {
+            if (deckManifest.decks.length <= 1) {
+                alert("Cannot delete the last deck.");
+                return;
+            }
+            const currentDeckName = deckManifest.decks.find(d => d.id === deckManifest.currentDeckId).name;
+            if (!confirm(`Delete "${currentDeckName}"?`)) return;
+
+            const oldId = deckManifest.currentDeckId;
+            localStorage.removeItem(`linepicker_data_${oldId}`);
+
+            deckManifest.decks = deckManifest.decks.filter(d => d.id !== oldId);
+            deckManifest.currentDeckId = deckManifest.decks[0].id;
+
+            localStorage.setItem(DECK_MANIFEST_KEY, JSON.stringify(deckManifest));
+            loadCurrentDeck();
+            renderProjectUI();
+            renderList();
+        }
+
+        function shareProject() {
+            try {
+                // Robust encoding for unicode/emojis
+                const dataStr = JSON.stringify(linesData);
+                const encodedData = btoa(unescape(encodeURIComponent(dataStr)));
+
+                const baseUrl = window.location.href.split('?')[0];
+                const url = baseUrl + '?share=' + encodedData;
+
+                // Fallback for non-secure contexts (like file://)
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(url).then(() => {
+                        showToast("Share link copied! 🔗");
+                    }).catch(err => {
+                        prompt("Copy this link to share:", url);
+                    });
+                } else {
+                    prompt("Copy this link to share:", url);
+                }
+            } catch (e) {
+                console.error("Sharing failed", e);
+                alert("Could not generate share link.");
+            }
+        }
+
+        function toggleFileMenu() {
+            const menu = document.getElementById('fileMenu');
+            const isHidden = menu.classList.contains('hidden');
+            if (isHidden) {
+                menu.classList.remove('hidden');
+                setTimeout(() => {
+                    menu.classList.remove('scale-95', 'opacity-0');
+                    menu.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            } else {
+                menu.classList.remove('scale-100', 'opacity-100');
+                menu.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => menu.classList.add('hidden'), 200);
+            }
+        }
+
+        // Close menus on click outside
+        document.addEventListener('click', (e) => {
+            const fileBtn = e.target.closest('button[onclick*="toggleFileMenu"]');
+            const fileMenu = document.getElementById('fileMenu');
+            if (!fileBtn && fileMenu && !fileMenu.classList.contains('hidden')) {
+                toggleFileMenu();
+            }
+
+            const deckBtn = e.target.closest('button[onclick*="toggleDeckMenu"]');
+            if (!deckBtn && !deckMenu.classList.contains('hidden')) {
+                toggleDeckMenu();
+            }
+        }, true);
+
+        function importLines() {
+            fileInput.click();
+        }
+
+        function handleFileImport(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target.result;
+                const newLines = text.split('\n').filter(l => l.trim()).map(l => ({
+                    text: l.trim(),
+                    selected: false,
+                    selectedAt: 0
+                }));
+                linesData = [...newLines, ...linesData];
+                saveData();
+                renderList();
+            };
+            reader.readAsText(file);
+        }
+
+        function exportDeck() {
+            const format = prompt("Export Format? (txt / json)", "txt").toLowerCase();
+            let content, filename, type;
+
+            if (format === 'json') {
+                content = JSON.stringify(linesData, null, 2);
+                filename = 'deck.json';
+                type = 'application/json';
+            } else {
+                content = linesData.map(l => l.text).join('\n');
+                filename = 'deck.txt';
+                type = 'text/plain';
+            }
+
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function bulkSelect(val) {
+            linesData.forEach(item => {
+                item.selected = val;
+                if (val) {
+                    selectionCounter++;
+                    item.selectedAt = selectionCounter;
+                } else {
+                    item.selectedAt = 0;
+                }
+            });
+            saveData();
+            renderList();
+        }
+
+        function bulkShuffle() {
+            linesData.sort(() => Math.random() - 0.5);
+            saveData();
+            renderList();
+        }
+
+        function bulkReverse() {
+            linesData.reverse();
+            saveData();
+            renderList();
+        }
+
+        function saveData() {
+            localStorage.setItem(`linepicker_data_${deckManifest.currentDeckId}`, JSON.stringify(linesData));
+            updateOutput();
+        }
+
+        function expandSearch() {
+            searchContainer.classList.add('expanded');
+            searchInput.focus();
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!searchContainer.contains(e.target)) {
+                searchContainer.classList.remove('expanded');
+            }
+        });
+
+        function filterLines(query) {
+            currentSearchQuery = query.toLowerCase();
+            renderList();
+        }
+
+        function renderList() {
+            lineList.innerHTML = '';
+            linesData.forEach((item, index) => {
+                if (currentSearchQuery && !item.text.toLowerCase().includes(currentSearchQuery)) return;
+
+                const container = document.createElement('div');
+                container.className = 'group flex items-center gap-2 mb-2 p-1 hover:bg-black/5 rounded-xl transition-all cursor-grab active:cursor-grabbing line-item-anim';
+                container.style.animationDelay = `${(index % 10) * 0.05}s`;
+                container.draggable = true;
+                container.dataset.index = index;
+
+                container.addEventListener('dragstart', handleDragStart);
+                container.addEventListener('dragover', handleDragOver);
+                container.addEventListener('drop', handleDrop);
+                container.addEventListener('dragend', handleDragEnd);
+
+                container.innerHTML = `
+                    <div class="flex items-center justify-center p-2 text-[#5a7a78]/30 group-hover:text-[#5a7a78]/60 transition-colors">
+                        <i data-lucide="grip-vertical" class="w-1 h-4"></i>
+                    </div>
+                    <label class="checkbox-container flex-1 !mb-0 !py-2 !pl-0 cursor-pointer">
+                        <input type="checkbox" ${item.selected ? 'checked' : ''} onchange="toggleLine(${index})">
+                        <div class="checkmark">
+                            <i data-lucide="check" class="w-3 h-3"></i>
+                        </div>
+                        <span class="text-sm font-medium line-clamp-1">${item.text}</span>
+                    </label>
+                    <div class="opacity-0 group-hover:opacity-100 flex gap-1 pr-2 transition-opacity">
+                        <button onclick="event.stopPropagation(); moveLine(${index}, 1)" class="w-7 h-7 neu-button !rounded-full text-[#5a7a78] hover:text-[#2d8a83]" title="Move Down">
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="event.stopPropagation(); deleteLine(${index})" class="w-7 h-7 neu-button !rounded-full text-red-400 hover:text-red-500" title="Delete">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+                lineList.appendChild(container);
+            });
+            lucide.createIcons();
+            updateOutput();
+        }
+
+        let dragSourceIndex = null;
+        function handleDragStart(e) {
+            dragSourceIndex = this.dataset.index;
+            this.classList.add('opacity-50', 'scale-95');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            return false;
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const targetIndex = this.dataset.index;
+            if (dragSourceIndex !== targetIndex) {
+                const movedItem = linesData.splice(dragSourceIndex, 1)[0];
+                linesData.splice(targetIndex, 0, movedItem);
+                saveData();
+                renderList();
+            }
+        }
+
+        function handleDragEnd() {
+            this.classList.remove('opacity-50', 'scale-95');
+            dragSourceIndex = null;
+        }
+
+        function addLine() {
+            const text = newLineInput.value.trim();
+            if (text) {
+                selectionCounter++;
+                linesData.unshift({ text, selected: true, selectedAt: selectionCounter });
+                newLineInput.value = '';
+                saveData();
+                renderList();
+            }
+        }
+
+        function deleteLine(index) {
+            linesData.splice(index, 1);
+            saveData();
+            renderList();
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark');
+            const isDark = document.body.classList.contains('dark');
+            localStorage.setItem('linepicker_theme', isDark ? 'dark' : 'light');
+            const icon = document.getElementById('darkToggleIcon');
+            icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            lucide.createIcons();
+        }
+
+        // Apply theme on load
+        const storedTheme = localStorage.getItem('linepicker_theme');
+        if (storedTheme === 'dark') {
+            document.body.classList.add('dark');
+            const icon = document.getElementById('darkToggleIcon');
+            if (icon) icon.setAttribute('data-lucide', 'sun');
+        } else {
+            document.body.classList.remove('dark');
+            const icon = document.getElementById('darkToggleIcon');
+            if (icon) icon.setAttribute('data-lucide', 'moon');
+        }
+
+        function moveLine(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex >= 0 && newIndex < linesData.length) {
+                const element = linesData.splice(index, 1)[0];
+                linesData.splice(newIndex, 0, element);
+                saveData();
+                renderList();
+            }
+        }
+
+        function toggleLine(index) {
+            const item = linesData[index];
+            item.selected = !item.selected;
+            if (item.selected) {
+                selectionCounter++;
+                item.selectedAt = selectionCounter;
+            } else {
+                item.selectedAt = 0;
+            }
+            saveData();
+        }
+
+        function updateStats() {
+            const text = outputBox.value;
+            charCount.innerText = text.length;
+            wordCount.innerText = text.trim() ? text.trim().split(/\s+/).length : 0;
+            lineCount.innerText = text.trim() ? text.split('\n').length : 0;
+        }
+
+        function updateOutput() {
+            const selectedText = linesData
+                .filter(item => item.selected)
+                .sort((a, b) => a.selectedAt - b.selectedAt)
+                .map(item => item.text)
+                .join('\n');
+            outputBox.value = selectedText;
+            updateStats();
+        }
+
+        function clearAll() {
+            linesData.forEach(item => item.selected = false);
+            saveData();
+            renderList();
+        }
+
+        async function copyToClipboard() {
+            if (!outputBox.value) return;
+            try {
+                await navigator.clipboard.writeText(outputBox.value);
+                showToast("Copied to clipboard! 🚀");
+            } catch (err) { console.error(err); }
+        }
+
+        function showToast(msg) {
+            toast.innerText = msg;
+            toast.classList.remove('translate-y-32', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                toast.classList.add('translate-y-32', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2000);
+        }
+
+        newLineInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addLine();
+        });
+
+        loadCurrentDeck();
+        renderProjectUI();
+        renderList();
+    </script>
+</body>
+
+</html>
